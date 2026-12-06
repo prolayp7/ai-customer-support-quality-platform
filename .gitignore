@@ -30,8 +30,3 @@ htmlcov/
 # Logs and operating system files
 *.log
 .DS_Store
-
-# Others
-*.md
-!README.md
-!NOTICE.md
