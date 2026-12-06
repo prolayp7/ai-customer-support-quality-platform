@@ -1,61 +1,31 @@
-# ADR-001: PostgreSQL as the Primary Relational Database
+# ADR-001: PostgreSQL as the Primary Relational Database Platform
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Decision owners:** Platform architecture
-- **Related ADRs:** ADR-002, ADR-003, ADR-007, ADR-014
+- **Related:** ADR-002, ADR-003, ADR-007, ADR-014
 
 ## Context
-
-The platform stores organizations, users, memberships, customers, calls/interactions, quality evaluations, scorecards, workflows, audit events, and metadata about documents. These entities have relationships, transactional invariants, and reporting requirements.
-
-The platform is multi-tenant and is expected to grow to approximately 1,000 organizations, with potentially hundreds of users and substantial customer/document volumes per organization. The database must support relational integrity, transactions, indexing, operational maturity, and tenant isolation.
+The platform stores relational business data: users, customers, interactions, evaluations, scorecards, workflows, integration metadata, and audit events. It needs transactions, constraints, indexing, and operational maturity.
 
 ## Decision
+Use PostgreSQL as the primary relational database platform. Under ADR-002, PostgreSQL hosts a separate database for each tenant and a distinct control-plane database. Multiple tenant databases may initially reside on shared PostgreSQL clusters; selected tenants may later move to dedicated clusters.
 
-Use **PostgreSQL as the primary system-of-record relational database**.
+Use relational tables for structured data and JSONB selectively for bounded, genuinely variable attributes.
 
-Use relational tables for transactional and strongly structured business data. Use JSONB selectively for genuinely variable attributes or provider-specific payloads; do not use JSONB as a substitute for a well-designed relational model.
-
-The initial tenancy model is a shared database and shared schema, with `tenant_id` on tenant-owned records. Tenant isolation is addressed in ADR-003.
-
-## Alternatives considered
-
-### MySQL
-A capable relational database and familiar to the team. PostgreSQL is selected for its feature set, extensibility, JSONB support, indexing options, and strong support for row-level security.
-
-### MongoDB
-Useful for document-oriented workloads, but it is not selected as the primary system of record because the core platform has many relational entities and transactional relationships.
-
-### Multiple database engines from day one
-Would add operational and development complexity without a demonstrated need. Specialized stores can be introduced later for a clearly measured workload.
+## Alternatives
+- MySQL: capable, but PostgreSQL is selected for its feature set, extensibility, JSONB, indexing, and optional RLS.
+- MongoDB as primary store: not selected because core entities have relational constraints and transactional relationships.
+- Multiple engines from day one: unnecessary operational complexity.
 
 ## Consequences
+- Strong relational constraints and transaction support.
+- Tenant-specific backup/restore and migration scope.
+- Database fleet provisioning, monitoring, migration, and connection management must be automated.
+- Cross-tenant analytics may require a separate warehouse or aggregation pipeline.
 
-### Positive
-- Strong relational constraints and transactional guarantees.
-- Mature indexing, query planning, partitioning, and operational tooling.
-- Native row-level security policies.
-- JSONB support for flexible, bounded use cases.
-
-### Negative / trade-offs
-- Schema design and migrations require discipline.
-- Poorly designed tenant queries or indexes can still create performance problems.
-- Large analytical workloads may eventually need a separate warehouse or read-optimized system.
-
-## Implementation guidance
-
-- Use migrations as the source of truth for schema changes.
-- Define explicit primary keys, foreign keys, unique constraints, and check constraints.
-- Add tenant-aware indexes based on actual query patterns.
-- Avoid unbounded JSONB fields and indexing every JSON attribute by default.
-- Use connection pooling and monitor pool saturation.
-- Keep backups, point-in-time recovery, restore tests, and migration rollback plans in operational documentation.
-- Do not claim that the target scale is achieved until representative load and soak tests demonstrate it.
-
-## Validation
-
-- Integration tests verify relational constraints and transaction behavior.
-- Query plans are reviewed for high-volume tenant-scoped queries.
-- Load tests use representative tenant counts, data distributions, and concurrency.
-- Backup restoration is tested in a non-production environment.
+## Implementation
+- Version migrations for control-plane and tenant database schemas.
+- Define explicit keys, foreign keys, unique/check constraints.
+- Use bounded connection pools and monitor connection saturation.
+- Define backup, PITR, restore testing, and tenant-specific recovery.
+- Validate capacity using representative tenant counts, data distribution, and concurrency.

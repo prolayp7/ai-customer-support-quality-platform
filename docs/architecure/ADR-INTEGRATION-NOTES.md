@@ -1,22 +1,27 @@
-# ADR Integration Notes
+# ADR Integration Notes — Database-per-Tenant
 
-These ADRs are an initial architecture baseline for the AI Customer Support Quality Platform.
+## Required architecture updates
+1. Add a control-plane database and tenant registry.
+2. Define tenant database provisioning and lifecycle states.
+3. Implement trusted tenant membership validation and database routing.
+4. Build bounded tenant-aware connection pooling with idle eviction.
+5. Track schema version and migration status per tenant database.
+6. Define tenant-specific backup, restore, export, move, and deletion workflows.
+7. Update HLD, LLD, ERDs, deployment diagrams, and threat model.
 
-## Before implementation
+## Request path
+Authenticate user → validate tenant membership → resolve tenant DB placement from control plane → obtain tenant-scoped connection → execute authorized operation → write audit metadata.
 
-1. Review every ADR marked **Proposed** and ratify, amend, or reject it.
-2. Confirm identity provider, queue/broker, object-storage provider, and telemetry deployment choices.
-3. Convert the Accepted decisions into HLD diagrams, LLD details, database schema rules, and CI checks.
-4. Add a security threat model for tenant context propagation, RLS, privileged support access, document handling, and AI data retention.
+The browser must never provide a database URL, hostname, database name, credential, or arbitrary routing instruction.
 
-## Important implementation warning: RLS and connection pooling
+## RLS clarification
+RLS is no longer the primary tenant isolation mechanism. It is optional for intra-tenant row restrictions such as team, department, project, or sensitive-record visibility.
 
-For every tenant-scoped transaction, set the tenant context transaction-locally and run all protected queries within that same transaction/connection. Do not use session-level tenant settings with pooled connections. The application database role must not have `BYPASSRLS`; table ownership and `FORCE ROW LEVEL SECURITY` must be considered explicitly.
+## Connection management
+Do not create an unbounded pool for every tenant. Use bounded pools, idle eviction, reuse, and monitoring. Validate ORM/driver compatibility before adopting PgBouncer or transaction pooling.
 
-## Important architecture boundary
-
-NestJS owns core business rules and authorization. FastAPI owns AI processing and orchestration. Avoid dual-writes to the same business tables. Where AI processing needs business data, use an authorized internal API or a documented, narrowly scoped data-access contract.
+## Service boundary
+NestJS owns core business rules and authorization. FastAPI owns AI processing and orchestration. If FastAPI accesses tenant databases directly, it must use trusted tenant resolution and scoped service identity. Avoid dual-writes to the same business tables.
 
 ## Scale disclaimer
-
-The stated organization, user, document, and customer counts are planning targets. They are not a capacity guarantee. Validate with representative data distributions, realistic concurrency, long-running tests, and failure/recovery tests.
+The planned organization/user/document/customer counts are targets, not guarantees. Test provisioning throughput, migration duration, connection limits, noisy-neighbor behavior, and recovery.

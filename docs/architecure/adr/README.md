@@ -1,79 +1,52 @@
 # Architecture Decision Records (ADRs)
 
-This directory contains the architecture decisions for the AI Customer Support Quality Platform.
+ADRs record the context, decision, alternatives, consequences, implementation guidance, and validation for material architecture choices.
 
-## How to read these ADRs
-
-Each ADR records:
-- **Context** — the problem and constraints.
-- **Decision** — the selected direction.
-- **Alternatives** — credible options considered.
-- **Consequences** — trade-offs and operational implications.
-- **Implementation guidance** — constraints that should be reflected in code and infrastructure.
-- **Validation** — how the decision will be tested.
-
-ADRs explain *why* the architecture is shaped as it is. They do not replace the HLD, LLD, API specifications, database schema, threat model, or runbooks.
-
-## Status convention
-
-- **Proposed** — recommended, but not yet ratified through implementation or an explicit project decision.
-- **Accepted** — selected as the project's baseline.
-- **Deprecated** — no longer recommended for new work.
+## Status
+- **Proposed** — recommended but not yet ratified.
+- **Accepted** — selected baseline.
+- **Deprecated** — no longer recommended.
 - **Superseded** — replaced by a later ADR.
 
 ## Decision register
 
 | ADR | Decision | Status |
 |---|---|---|
-| [ADR-001](ADR-001-postgresql-primary-database.md) | PostgreSQL as the primary relational database | Accepted |
-| [ADR-002](ADR-002-shared-schema-multi-tenancy.md) | Shared database and shared schema tenancy model | Accepted |
-| [ADR-003](ADR-003-postgresql-row-level-security.md) | PostgreSQL RLS for tenant data isolation | Accepted |
-| [ADR-004](ADR-004-backend-service-boundaries.md) | NestJS for core business APIs; FastAPI for AI workloads | Accepted |
-| [ADR-005](ADR-005-rest-api-architecture.md) | REST as the default synchronous API style | Accepted |
-| [ADR-006](ADR-006-nextjs-frontend-and-admin.md) | Next.js for the customer application and administration UI | Accepted |
-| [ADR-007](ADR-007-prisma-and-python-data-access.md) | Prisma for NestJS; SQLAlchemy and Alembic for Python | Proposed |
-| [ADR-008](ADR-008-authentication-and-authorization.md) | Central identity, tenant membership, RBAC, and service-to-service identity | Proposed |
-| [ADR-009](ADR-009-redis-and-background-jobs.md) | Redis and asynchronous job processing strategy | Proposed |
-| [ADR-010](ADR-010-document-object-storage.md) | Object storage for uploaded documents and derived artifacts | Proposed |
-| [ADR-011](ADR-011-langgraph-ai-orchestration.md) | LangGraph for stateful, multi-step AI workflows | Proposed |
-| [ADR-012](ADR-012-opentelemetry-observability.md) | OpenTelemetry for application observability | Proposed |
-| [ADR-013](ADR-013-langfuse-ai-observability.md) | Langfuse for LLM tracing and evaluation observability | Proposed |
-| [ADR-014](ADR-014-scalability-and-service-evolution.md) | Modular monolith first, with extraction-ready service boundaries | Proposed |
+| ADR-001 | PostgreSQL as the primary relational database platform | Accepted |
+| ADR-002 | Dedicated PostgreSQL database per tenant, plus a control-plane database | Accepted |
+| ADR-003 | RLS as optional intra-tenant defense in depth, not the primary tenant boundary | Proposed |
+| ADR-004 | NestJS for core business APIs; FastAPI for AI workloads | Accepted |
+| ADR-005 | REST as the default synchronous API style | Accepted |
+| ADR-006 | Next.js for customer application and administration UI | Accepted |
+| ADR-007 | Prisma for NestJS; SQLAlchemy/Alembic for Python-owned data | Proposed |
+| ADR-008 | Authentication, tenant membership, authorization, and database routing | Proposed |
+| ADR-009 | Redis and asynchronous job processing | Proposed |
+| ADR-010 | Object storage for documents and derived artifacts | Proposed |
+| ADR-011 | LangGraph for stateful AI workflows | Proposed |
+| ADR-012 | OpenTelemetry for application observability | Proposed |
+| ADR-013 | Langfuse for LLM tracing and evaluation observability | Proposed |
+| ADR-014 | Modular monolith first, with extraction-ready service boundaries | Proposed |
 
-## Project-specific baseline
+## Architecture baseline
 
-The current target stack is:
+- Web: Next.js
+- Core backend: NestJS
+- AI backend: Python + FastAPI
+- Database platform: PostgreSQL
+- Tenancy: **dedicated PostgreSQL database per tenant**
+- Control plane: separate database for tenant registry, placement metadata, provisioning state, and explicitly global platform data
+- Tenant routing: trusted backend validates membership, resolves database placement, and opens a tenant-scoped connection
+- RLS: optional for intra-tenant row restrictions; not the primary tenant-to-tenant boundary
+- API style: REST by default
 
-- **Web:** Next.js
-- **Core backend:** NestJS
-- **AI backend:** Python + FastAPI
-- **Primary database:** PostgreSQL
-- **Multi-tenancy:** shared database/shared schema, tenant ID on tenant-owned rows
-- **Tenant isolation:** PostgreSQL RLS plus application-level authorization
-- **API style:** REST by default
-- **AI orchestration/observability:** LangGraph and Langfuse are proposed choices
-- **Cross-cutting observability:** OpenTelemetry is the proposed standard
+## Important distinction
 
-Expected scale discussed during architecture planning:
-- 10–1,000 organizations
-- 50–500 users per organization
-- 10,000+ documents per organization
-- 100,000+ customer records per organization
+Database-per-tenant means a distinct PostgreSQL database for each tenant. It does **not** require a separate PostgreSQL server or cluster per tenant. Initially, multiple tenant databases may reside on shared PostgreSQL clusters. Selected tenants can later be moved to dedicated clusters for compliance, residency, performance, or isolation requirements.
 
-These are design targets, not a performance guarantee. Capacity must be established by load tests using representative data and workloads.
+The control-plane database is shared intentionally, but must contain only platform/control-plane data—not tenant business records.
+
+The expected 10–1,000 organizations, 50–500 users per organization, 10,000+ documents, and 100,000+ customers per organization are planning targets, not performance guarantees. Validate provisioning, migrations, connection limits, and workload capacity with representative tests.
 
 ## Change process
 
-1. Create a new ADR for a material architecture decision, or amend an existing ADR when the decision is still under consideration.
-2. Do not silently rewrite an Accepted ADR after implementation has depended on it.
-3. If a decision changes, create a new ADR that supersedes the old one and link both records.
-4. Keep the HLD, LLD, deployment documentation, and implementation aligned with Accepted ADRs.
-5. Record the decision owner and date when the team ratifies a Proposed ADR.
-
-## Naming
-
-Use sequential names:
-
-`ADR-NNN-short-kebab-case-title.md`
-
-Do not reuse an ADR number, even if an ADR is later rejected or superseded.
+Create a new ADR for material decisions. Do not silently rewrite an Accepted ADR after implementation depends on it. When a decision changes, create a new ADR that supersedes the previous one. Keep HLD, LLD, deployment docs, and implementation aligned.

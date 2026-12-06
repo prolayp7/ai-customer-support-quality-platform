@@ -1,66 +1,46 @@
-# ADR-007: Data Access Strategy for TypeScript and Python Services
+# ADR-007: Data Access and Migration Strategy Across Tenant Databases
 
 - **Status:** Proposed
-- **Date:** 2026-12-06
-- **Decision owners:** Platform architecture
-- **Related ADRs:** ADR-001, ADR-003, ADR-004
+- **Date:** 2026-12-06 (updated)
+- **Related:** ADR-001, ADR-002, ADR-003, ADR-004
 
 ## Context
-
-The platform uses PostgreSQL from two runtimes: NestJS/TypeScript and FastAPI/Python. The project needs type-safe data access, reliable migrations, transaction scoping for RLS, and clear ownership of schema changes.
+NestJS and FastAPI may access PostgreSQL. The architecture now has a control-plane database plus one database per tenant. Data access must route safely, keep schemas in sync, and avoid competing migration histories.
 
 ## Decision
-
 Proposed baseline:
+- Prisma for NestJS data access.
+- SQLAlchemy 2.x for Python data access where direct DB access is justified.
+- Alembic only for clearly Python-owned schema objects if migration ownership is deliberately split.
+- One authoritative migration owner per schema/table set.
+- A trusted database-routing abstraction resolves control-plane vs tenant database using authenticated request context.
 
-- Use **Prisma** for NestJS data access and TypeScript model generation.
-- Use **SQLAlchemy 2.x** for Python data access.
-- Use **Alembic** for Python-side migration tooling only if Python-owned tables or schema changes are introduced.
-- Establish one authoritative migration ownership process so Prisma and Alembic do not independently manage the same schema objects.
-
-Initially, NestJS should own migrations for core business tables. Python should access those tables through approved service contracts where possible. If Python needs direct database access for a specific AI-owned data domain, define ownership and migration boundaries before implementation.
-
-## Alternatives considered
-
-### Prisma from both runtimes
-Prisma is TypeScript-first and is not a natural Python ORM choice.
-
-### SQLAlchemy for all database access
-Possible, but would give up the selected Prisma workflow in NestJS.
-
-### Raw SQL everywhere
-Can be efficient and explicit, but increases manual mapping and maintenance overhead.
+Control-plane migrations and tenant database migrations are tracked independently. Do not let Prisma and Alembic both manage the same tables.
 
 ## Consequences
-
-### Positive
-- Prisma provides generated TypeScript types and a productive NestJS workflow.
-- SQLAlchemy is mature and Python-native.
-- Explicit ownership avoids competing migration histories.
-
-### Negative / trade-offs
-- Two data-access libraries increase operational knowledge requirements.
-- Cross-runtime schema coordination must be explicit.
-- Prisma transaction scoping must be designed carefully to ensure RLS context is set and used on the same transaction connection.
+- Type-safe TypeScript access and Python-native data access.
+- Multiple clients and runtimes increase operational complexity.
+- Dynamic database routing and client lifecycle require careful pool management.
+- Tenant DB migrations become a fleet operation.
 
 ## Implementation guidance
+- Keep control-plane DB access separate from tenant DB access.
+- Resolve tenant ID from authenticated identity and validated membership.
+- Never accept database URL, hostname, database name, or credentials from the client.
+- Store credentials in a secret manager; registry stores secret references only.
+- Implement bounded pools, idle eviction, reuse, and metrics; do not create an unbounded Prisma client/pool per tenant.
+- Track schema version and migration status per database.
+- Make migrations batchable, retryable, observable, and safe after partial failure.
+- Avoid direct Python writes to NestJS-owned business tables unless ownership is explicitly defined.
+- If RLS is used for intra-tenant authorization, apply transaction-local context as described in ADR-003.
 
-- Maintain a single canonical schema ownership map.
-- Never let two migration systems alter the same table independently.
-- Use transaction-scoped tenant context for all RLS-protected operations.
-- Avoid direct Python writes to NestJS-owned business tables unless a documented use case and contract authorize them.
-- Use migrations for all schema changes; do not rely on production `db push` workflows.
-- Review generated SQL for constraints, indexes, and RLS policy changes.
-- Keep tenant-aware constraints and RLS policies in version-controlled migrations.
-
-## Open questions before acceptance
-
-- Will FastAPI need direct access to PostgreSQL in the first release, or can it use NestJS APIs for business data?
-- Which service owns AI-specific persistence such as evaluation traces, embeddings metadata, and workflow checkpoints?
-- Will a single migration tool own the full database schema, or will ownership be split by schema/table boundary?
+## Open questions
+- Will FastAPI access tenant DBs directly initially, or use authorized NestJS APIs?
+- Which service owns AI-specific persistence/checkpoints?
+- Will Prisma own all tenant schema migrations, with Python migrations limited to separate AI-owned tables?
+- What pool limits and eviction policy will be used?
 
 ## Validation
-
-- CI verifies migrations from an empty database and from the previous released schema.
-- Integration tests prove RLS works through both Prisma and SQLAlchemy paths if both are enabled.
-- A migration ownership check prevents overlapping table ownership.
+- Tests prove tenant routing resolves only the authorized DB.
+- Migration tests cover new DB, upgrade, partial failure, and retry.
+- Connection tests simulate many tenants and prove pools are bounded.
