@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "AI Customer Support Quality Platform API",
+    "description": "Requests for the currently implemented API. Before bootstrap, set PLATFORM_BOOTSTRAP_ENABLED=true and a PLATFORM_BOOTSTRAP_SECRET of at least 32 characters on the API. In the active Postman environment, set bootstrapSecret to that same secret, and set adminPassword and confirmAdminPassword to matching passwords of at least 14 characters. The administrator must already exist from the platform seeder. Bootstrap is a one-time operation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "API",
+      "item": [
+        {
+          "name": "Get welcome message",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                ""
+              ]
+            },
+            "description": "Returns the API's current welcome message."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns HTTP 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns the welcome message', function () {",
+                  "  pm.expect(pm.response.text()).to.eql('Hello World!');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administrator bootstrap",
+          "item": [
+            {
+              "name": "Bootstrap platform administrator",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-platform-bootstrap-secret",
+                    "value": "{{bootstrapSecret}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"password\": \"{{adminPassword}}\",\n  \"confirmPassword\": \"{{confirmAdminPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/platform/bootstrap/administrator",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "platform",
+                    "bootstrap",
+                    "administrator"
+                  ]
+                },
+                "description": "Creates the initial platform administrator credential. The request is guarded and may only succeed once."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 201', function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test('Confirms bootstrap completion', function () {",
+                      "  pm.expect(pm.response.json().success).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

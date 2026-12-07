@@ -1,0 +1,521 @@
+// AI QA Platform — Control Plane Database
+// PostgreSQL database: ai_qa_platform_db
+// PostgreSQL schema: app
+// Prisma ORM 7.x
+// Connection URL is configured in prisma.config.ts (not in this file).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["app"]
+}
+
+// -----------------------------------------------------------------------------
+// Identity and tenant registry
+// -----------------------------------------------------------------------------
+
+model PlatformUser {
+  id              String   @id @default(uuid()) @db.Uuid
+  identityIssuer  String   @map("identity_issuer") @db.VarChar(500)
+  identitySubject String   @map("identity_subject") @db.VarChar(500)
+  email           String?  @db.VarChar(320)
+  displayName     String?  @map("display_name") @db.VarChar(200)
+  status          String   @default("ACTIVE") @db.VarChar(30)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships               TenantMembership[]
+  invitationsSent           TenantInvitation[]      @relation("InvitationInviter")
+  assignedTenantRoles       TenantMembershipRole[]  @relation("TenantRoleAssigner")
+  provisioningJobsRequested TenantProvisioningJob[] @relation("ProvisioningRequester")
+  migrationRunsInitiated    TenantMigrationRun[]    @relation("MigrationInitiator")
+  platformRoles             PlatformUserRole[]
+  assignedPlatformRoles     PlatformUserRole[]      @relation("PlatformRoleAssigner")
+  auditLogs                 PlatformAuditLog[]      @relation("AuditActor")
+  credential                PlatformUserCredential?
+  sessions                  PlatformUserSession[]
+  authEvents                PlatformAuthEvent[]     @relation("AuthEventActor")
+
+  @@unique([identityIssuer, identitySubject], map: "uq_platform_user_identity")
+  @@index([email], map: "ix_platform_users_email")
+  @@index([status], map: "ix_platform_users_status")
+  @@map("platform_users")
+  @@schema("app")
+}
+
+model Tenant {
+  id              String    @id @default(uuid()) @db.Uuid
+  name            String    @db.VarChar(200)
+  slug            String    @unique(map: "uq_tenants_slug") @db.VarChar(100)
+  status          String    @default("PENDING") @db.VarChar(30)
+  defaultTimezone String    @default("UTC") @map("default_timezone") @db.VarChar(100)
+  defaultLocale   String    @default("en") @map("default_locale") @db.VarChar(20)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  activatedAt     DateTime? @map("activated_at") @db.Timestamptz(6)
+  suspendedAt     DateTime? @map("suspended_at") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  memberships      TenantMembership[]
+  invitations      TenantInvitation[]
+  roles            TenantRole[]
+  permissions      TenantPermission[]
+  domains          TenantDomain[]
+  placements       TenantDatabasePlacement[]
+  provisioningJobs TenantProvisioningJob[]
+  migrationRuns    TenantMigrationRun[]
+  auditLogs        PlatformAuditLog[]
+
+  @@index([status], map: "ix_tenants_status")
+  @@map("tenants")
+  @@schema("app")
+}
+
+model TenantMembership {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  platformUserId String    @map("platform_user_id") @db.Uuid
+  status         String    @default("INVITED") @db.VarChar(30)
+  joinedAt       DateTime? @map("joined_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant       Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  platformUser PlatformUser           @relation(fields: [platformUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  roles        TenantMembershipRole[]
+
+  // Required as a referenced candidate key by tenant-safe composite foreign keys.
+  @@unique([id, tenantId], map: "uq_tenant_memberships_id_tenant")
+  @@unique([tenantId, platformUserId], map: "uq_tenant_membership_user")
+  @@index([platformUserId], map: "ix_tenant_memberships_platform_user")
+  @@index([tenantId, status], map: "ix_tenant_memberships_tenant_status")
+  @@map("tenant_memberships")
+  @@schema("app")
+}
+
+model TenantInvitation {
+  id                      String    @id @default(uuid()) @db.Uuid
+  tenantId                String    @map("tenant_id") @db.Uuid
+  invitedByPlatformUserId String    @map("invited_by_platform_user_id") @db.Uuid
+  email                   String    @db.VarChar(320)
+  tokenHash               String    @unique(map: "uq_tenant_invitations_token_hash") @map("token_hash") @db.VarChar(255)
+  status                  String    @default("PENDING") @db.VarChar(30)
+  expiresAt               DateTime  @map("expires_at") @db.Timestamptz(6)
+  acceptedAt              DateTime? @map("accepted_at") @db.Timestamptz(6)
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  invitedBy PlatformUser @relation("InvitationInviter", fields: [invitedByPlatformUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([tenantId, status, expiresAt], map: "ix_tenant_invitations_status_expiry")
+  @@index([email], map: "ix_tenant_invitations_email")
+  @@map("tenant_invitations")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Tenant-scoped RBAC
+// -----------------------------------------------------------------------------
+
+model TenantRole {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  code      String   @db.VarChar(100)
+  name      String   @db.VarChar(150)
+  isSystem  Boolean  @default(false) @map("is_system")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant      Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  memberships TenantMembershipRole[]
+  permissions TenantRolePermission[]
+
+  @@unique([id, tenantId], map: "uq_tenant_roles_id_tenant")
+  @@unique([tenantId, code], map: "uq_tenant_role_code")
+  @@index([tenantId], map: "ix_tenant_roles_tenant")
+  @@map("tenant_roles")
+  @@schema("app")
+}
+
+model TenantPermission {
+  id          String  @id @default(uuid()) @db.Uuid
+  tenantId    String  @map("tenant_id") @db.Uuid
+  code        String  @db.VarChar(150)
+  description String? @db.Text
+
+  tenant Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  roles  TenantRolePermission[]
+
+  @@unique([id, tenantId], map: "uq_tenant_permissions_id_tenant")
+  @@unique([tenantId, code], map: "uq_tenant_permission_code")
+  @@index([tenantId], map: "ix_tenant_permissions_tenant")
+  @@map("tenant_permissions")
+  @@schema("app")
+}
+
+model TenantMembershipRole {
+  tenantId                 String   @map("tenant_id") @db.Uuid
+  membershipId             String   @map("membership_id") @db.Uuid
+  roleId                   String   @map("role_id") @db.Uuid
+  assignedAt               DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  assignedByPlatformUserId String?  @map("assigned_by_platform_user_id") @db.Uuid
+
+  membership TenantMembership @relation(fields: [membershipId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: Cascade)
+  role       TenantRole       @relation(fields: [roleId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+  assignedBy PlatformUser?    @relation("TenantRoleAssigner", fields: [assignedByPlatformUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@id([tenantId, membershipId, roleId])
+  @@index([membershipId, tenantId], map: "ix_tenant_membership_roles_membership")
+  @@index([roleId, tenantId], map: "ix_tenant_membership_roles_role")
+  @@index([assignedByPlatformUserId], map: "ix_tenant_membership_roles_assigner")
+  @@map("tenant_membership_roles")
+  @@schema("app")
+}
+
+model TenantRolePermission {
+  tenantId     String @map("tenant_id") @db.Uuid
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       TenantRole       @relation(fields: [roleId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: Cascade)
+  permission TenantPermission @relation(fields: [permissionId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([tenantId, roleId, permissionId])
+  @@index([roleId, tenantId], map: "ix_tenant_role_permissions_role")
+  @@index([permissionId, tenantId], map: "ix_tenant_role_permissions_permission")
+  @@map("tenant_role_permissions")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Tenant domains and database placement
+// -----------------------------------------------------------------------------
+
+model TenantDomain {
+  id                 String    @id @default(uuid()) @db.Uuid
+  tenantId           String    @map("tenant_id") @db.Uuid
+  domain             String    @unique(map: "uq_tenant_domain_normalized") @db.VarChar(253)
+  isPrimary          Boolean   @default(false) @map("is_primary")
+  verificationStatus String    @default("PENDING") @map("verification_status") @db.VarChar(30)
+  verifiedAt         DateTime? @map("verified_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([tenantId], map: "ix_tenant_domains_tenant")
+  @@index([verificationStatus], map: "ix_tenant_domains_verification_status")
+  // Partial unique index allowing only one primary domain per tenant is added
+  // in a reviewed custom SQL migration (WHERE is_primary = TRUE).
+  @@map("tenant_domains")
+  @@schema("app")
+}
+
+model DatabaseCluster {
+  id                      String   @id @default(uuid()) @db.Uuid
+  name                    String   @unique(map: "uq_database_clusters_name") @db.VarChar(150)
+  environment             String   @db.VarChar(30)
+  provider                String   @db.VarChar(80)
+  region                  String   @db.VarChar(100)
+  endpointSecretReference String   @map("endpoint_secret_reference") @db.VarChar(500)
+  status                  String   @default("ACTIVE") @db.VarChar(30)
+  connectionBudget        Int      @default(100) @map("connection_budget")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  placements TenantDatabasePlacement[]
+
+  @@index([environment, status], map: "ix_database_clusters_environment_status")
+  @@map("database_clusters")
+  @@schema("app")
+}
+
+model TenantDatabasePlacement {
+  id                       String    @id @default(uuid()) @db.Uuid
+  tenantId                 String    @map("tenant_id") @db.Uuid
+  databaseClusterId        String    @map("database_cluster_id") @db.Uuid
+  databaseName             String    @map("database_name") @db.VarChar(150)
+  runtimeSecretReference   String    @map("runtime_secret_reference") @db.VarChar(500)
+  migrationSecretReference String    @map("migration_secret_reference") @db.VarChar(500)
+  status                   String    @default("PROVISIONING") @db.VarChar(30)
+  isCurrent                Boolean   @default(true) @map("is_current")
+  placementVersion         Int       @default(1) @map("placement_version")
+  createdAt                DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  retiredAt                DateTime? @map("retired_at") @db.Timestamptz(6)
+
+  tenant        Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  cluster       DatabaseCluster      @relation(fields: [databaseClusterId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  migrationRuns TenantMigrationRun[]
+
+  @@unique([id, tenantId], map: "uq_tenant_database_placements_id_tenant")
+  @@unique([databaseClusterId, databaseName], map: "uq_cluster_database_name")
+  @@unique([tenantId, placementVersion], map: "uq_tenant_placement_version")
+  @@index([tenantId, status], map: "ix_tenant_database_placements_tenant_status")
+  @@index([databaseClusterId], map: "ix_tenant_database_placements_cluster")
+  // Partial unique index allowing one current placement per tenant is added
+  // in a reviewed custom SQL migration (WHERE is_current = TRUE).
+  @@map("tenant_database_placements")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Tenant provisioning orchestration
+// -----------------------------------------------------------------------------
+
+model TenantProvisioningJob {
+  id                        String    @id @default(uuid()) @db.Uuid
+  tenantId                  String    @map("tenant_id") @db.Uuid
+  operation                 String    @db.VarChar(80)
+  status                    String    @default("PENDING") @db.VarChar(30)
+  idempotencyKey            String?   @map("idempotency_key") @db.VarChar(255)
+  attemptCount              Int       @default(0) @map("attempt_count")
+  requestedByPlatformUserId String?   @map("requested_by_platform_user_id") @db.Uuid
+  startedAt                 DateTime? @map("started_at") @db.Timestamptz(6)
+  completedAt               DateTime? @map("completed_at") @db.Timestamptz(6)
+  lastError                 String?   @map("last_error") @db.Text
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant      Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  requestedBy PlatformUser?            @relation("ProvisioningRequester", fields: [requestedByPlatformUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  steps       TenantProvisioningStep[]
+
+  @@unique([tenantId, idempotencyKey], map: "uq_tenant_provisioning_idempotency")
+  @@index([tenantId, status], map: "ix_tenant_provisioning_jobs_tenant_status")
+  @@index([status, createdAt], map: "ix_tenant_provisioning_jobs_status_created")
+  @@index([requestedByPlatformUserId], map: "ix_tenant_provisioning_jobs_requester")
+  @@map("tenant_provisioning_jobs")
+  @@schema("app")
+}
+
+model TenantProvisioningStep {
+  id                String   @id @default(uuid()) @db.Uuid
+  provisioningJobId String   @map("provisioning_job_id") @db.Uuid
+  stepKey           String   @map("step_key") @db.VarChar(120)
+  status            String   @default("PENDING") @db.VarChar(30)
+  inputMetadata     Json?    @map("input_metadata") @db.JsonB
+  outputMetadata    Json?    @map("output_metadata") @db.JsonB
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  job      TenantProvisioningJob           @relation(fields: [provisioningJobId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  attempts TenantProvisioningStepAttempt[]
+
+  @@unique([provisioningJobId, stepKey], map: "uq_provisioning_job_step")
+  @@index([status], map: "ix_tenant_provisioning_steps_status")
+  @@map("tenant_provisioning_steps")
+  @@schema("app")
+}
+
+model TenantProvisioningStepAttempt {
+  id                 String    @id @default(uuid()) @db.Uuid
+  provisioningStepId String    @map("provisioning_step_id") @db.Uuid
+  attemptNumber      Int       @map("attempt_number")
+  status             String    @default("RUNNING") @db.VarChar(30)
+  startedAt          DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt        DateTime? @map("completed_at") @db.Timestamptz(6)
+  errorMessage       String?   @map("error_message") @db.Text
+
+  step TenantProvisioningStep @relation(fields: [provisioningStepId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([provisioningStepId, attemptNumber], map: "uq_provisioning_step_attempt")
+  @@index([status, startedAt], map: "ix_provisioning_step_attempts_status_started")
+  @@map("tenant_provisioning_step_attempts")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Tenant migration orchestration
+// -----------------------------------------------------------------------------
+
+model TenantMigrationRun {
+  id                        String   @id @default(uuid()) @db.Uuid
+  tenantId                  String   @map("tenant_id") @db.Uuid
+  placementId               String   @map("placement_id") @db.Uuid
+  migrationVersion          String   @map("migration_version") @db.VarChar(150)
+  checksum                  String   @db.VarChar(255)
+  status                    String   @default("PENDING") @db.VarChar(30)
+  initiatedByPlatformUserId String?  @map("initiated_by_platform_user_id") @db.Uuid
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant      Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  placement   TenantDatabasePlacement  @relation(fields: [placementId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+  initiatedBy PlatformUser?            @relation("MigrationInitiator", fields: [initiatedByPlatformUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  attempts    TenantMigrationAttempt[]
+
+  @@unique([placementId, migrationVersion], map: "uq_placement_migration_version")
+  @@index([tenantId, status], map: "ix_tenant_migration_runs_tenant_status")
+  @@index([initiatedByPlatformUserId], map: "ix_tenant_migration_runs_initiator")
+  @@map("tenant_migration_runs")
+  @@schema("app")
+}
+
+model TenantMigrationAttempt {
+  id             String    @id @default(uuid()) @db.Uuid
+  migrationRunId String    @map("migration_run_id") @db.Uuid
+  attemptNumber  Int       @map("attempt_number")
+  status         String    @default("RUNNING") @db.VarChar(30)
+  startedAt      DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt    DateTime? @map("completed_at") @db.Timestamptz(6)
+  errorMessage   String?   @map("error_message") @db.Text
+
+  migrationRun TenantMigrationRun @relation(fields: [migrationRunId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([migrationRunId, attemptNumber], map: "uq_migration_attempt_number")
+  @@index([status, startedAt], map: "ix_tenant_migration_attempts_status_started")
+  @@map("tenant_migration_attempts")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Platform-level RBAC
+// -----------------------------------------------------------------------------
+
+model PlatformRole {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique(map: "uq_platform_roles_code") @db.VarChar(100)
+  name        String  @db.VarChar(150)
+  description String? @db.Text
+
+  users       PlatformUserRole[]
+  permissions PlatformRolePermission[]
+
+  @@map("platform_roles")
+  @@schema("app")
+}
+
+model PlatformPermission {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique(map: "uq_platform_permissions_code") @db.VarChar(150)
+  description String? @db.Text
+
+  roles PlatformRolePermission[]
+
+  @@map("platform_permissions")
+  @@schema("app")
+}
+
+model PlatformUserRole {
+  platformUserId String   @map("platform_user_id") @db.Uuid
+  platformRoleId String   @map("platform_role_id") @db.Uuid
+  assignedAt     DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  assignedBy     String?  @map("assigned_by") @db.Uuid
+
+  user           PlatformUser  @relation(fields: [platformUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  role           PlatformRole  @relation(fields: [platformRoleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  assignedByUser PlatformUser? @relation("PlatformRoleAssigner", fields: [assignedBy], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@id([platformUserId, platformRoleId])
+  @@index([platformRoleId], map: "ix_platform_user_roles_role")
+  @@index([assignedBy], map: "ix_platform_user_roles_assigner")
+  @@map("platform_user_roles")
+  @@schema("app")
+}
+
+model PlatformRolePermission {
+  platformRoleId       String @map("platform_role_id") @db.Uuid
+  platformPermissionId String @map("platform_permission_id") @db.Uuid
+
+  role       PlatformRole       @relation(fields: [platformRoleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  permission PlatformPermission @relation(fields: [platformPermissionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([platformRoleId, platformPermissionId])
+  @@index([platformPermissionId], map: "ix_platform_role_permissions_permission")
+  @@map("platform_role_permissions")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Platform audit trail
+// -----------------------------------------------------------------------------
+
+model PlatformAuditLog {
+  id                  String   @id @default(uuid()) @db.Uuid
+  actorPlatformUserId String?  @map("actor_platform_user_id") @db.Uuid
+  tenantId            String?  @map("tenant_id") @db.Uuid
+  action              String   @db.VarChar(150)
+  resourceType        String   @map("resource_type") @db.VarChar(100)
+  resourceId          String?  @map("resource_id") @db.VarChar(255)
+  outcome             String   @db.VarChar(30)
+  sourceIp            String?  @map("source_ip") @db.Inet
+  correlationId       String?  @map("correlation_id") @db.VarChar(150)
+  metadata            Json?    @db.JsonB
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor  PlatformUser? @relation("AuditActor", fields: [actorPlatformUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  tenant Tenant?       @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([actorPlatformUserId, createdAt], map: "ix_platform_audit_logs_actor_created")
+  @@index([tenantId, createdAt], map: "ix_platform_audit_logs_tenant_created")
+  @@index([action, createdAt], map: "ix_platform_audit_logs_action_created")
+  @@index([createdAt], map: "ix_platform_audit_logs_created_at")
+  @@map("platform_audit_logs")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Local platform authentication (NestJS + Passport.js + JWT)
+// -----------------------------------------------------------------------------
+
+model PlatformUserCredential {
+  id                    String    @id @default(uuid()) @db.Uuid
+  platformUserId        String    @unique(map: "uq_platform_user_credentials_user") @map("platform_user_id") @db.Uuid
+  passwordHash          String    @map("password_hash") @db.VarChar(255)
+  passwordChangedAt     DateTime? @map("password_changed_at") @db.Timestamptz(6)
+  failedLoginAttempts   Int       @default(0) @map("failed_login_attempts")
+  lockedUntil           DateTime? @map("locked_until") @db.Timestamptz(6)
+  passwordResetRequired Boolean   @default(false) @map("password_reset_required")
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  platformUser PlatformUser @relation(fields: [platformUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("platform_user_credentials")
+  @@schema("app")
+}
+
+model PlatformUserSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  platformUserId   String    @map("platform_user_id") @db.Uuid
+  tokenFamilyId    String    @map("token_family_id") @db.Uuid
+  refreshTokenHash String    @unique(map: "uq_platform_user_sessions_refresh_hash") @map("refresh_token_hash") @db.VarChar(255)
+  userAgent        String?   @map("user_agent") @db.VarChar(1000)
+  ipAddress        String?   @map("ip_address") @db.Inet
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(6)
+  lastUsedAt       DateTime? @map("last_used_at") @db.Timestamptz(6)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(6)
+  revokeReason     String?   @map("revoke_reason") @db.VarChar(100)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  platformUser PlatformUser @relation(fields: [platformUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([platformUserId, revokedAt], map: "ix_platform_user_sessions_user_revoked")
+  @@index([tokenFamilyId], map: "ix_platform_user_sessions_token_family")
+  @@index([expiresAt], map: "ix_platform_user_sessions_expires_at")
+  @@map("platform_user_sessions")
+  @@schema("app")
+}
+
+model PlatformAuthEvent {
+  id                  String   @id @default(uuid()) @db.Uuid
+  actorPlatformUserId String?  @map("actor_platform_user_id") @db.Uuid
+  eventType           String   @map("event_type") @db.VarChar(100)
+  outcome             String   @db.VarChar(30)
+  sourceIp            String?  @map("source_ip") @db.Inet
+  userAgent           String?  @map("user_agent") @db.VarChar(1000)
+  correlationId       String?  @map("correlation_id") @db.VarChar(150)
+  metadata            Json?    @db.JsonB
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor PlatformUser? @relation("AuthEventActor", fields: [actorPlatformUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([actorPlatformUserId, createdAt], map: "ix_platform_auth_events_actor_created")
+  @@index([eventType, createdAt], map: "ix_platform_auth_events_type_created")
+  @@index([outcome, createdAt], map: "ix_platform_auth_events_outcome_created")
+  @@index([createdAt], map: "ix_platform_auth_events_created_at")
+  @@map("platform_auth_events")
+  @@schema("app")
+}
