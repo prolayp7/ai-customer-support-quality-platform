@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AI Customer Support Quality Platform API",
-    "description": "Requests for the currently implemented API. Before bootstrap, set PLATFORM_BOOTSTRAP_ENABLED=true and a PLATFORM_BOOTSTRAP_SECRET of at least 32 characters on the API. In the active Postman environment, set bootstrapSecret to that same secret, and set adminPassword and confirmAdminPassword to matching passwords of at least 14 characters. The administrator must already exist from the platform seeder. Bootstrap is a one-time operation.",
+    "description": "Requests for the currently implemented API. Use an active Postman environment and set adminEmail/adminPassword for the seeded administrator. Before bootstrap, set PLATFORM_BOOTSTRAP_ENABLED=true and a PLATFORM_BOOTSTRAP_SECRET of at least 32 characters on the API; set bootstrapSecret to the same value and confirmAdminPassword to match adminPassword. Bootstrap is a one-time operation. The API also requires JWT_ACCESS_SECRET and PLATFORM_ADMIN_IDENTITY_ISSUER. Login and refresh save tokens to the active environment; run the authentication requests in order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -22,14 +22,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                ""
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", ""]
             },
             "description": "Returns the API's current welcome message."
           },
@@ -81,9 +75,7 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/v1/platform/bootstrap/administrator",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
+                  "host": ["{{baseUrl}}"],
                   "path": [
                     "api",
                     "v1",
@@ -106,6 +98,190 @@
                       "});",
                       "",
                       "pm.test('Confirms bootstrap completion', function () {",
+                      "  pm.expect(pm.response.json().success).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Authentication",
+          "item": [
+            {
+              "name": "Login",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/authentication/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "authentication", "login"]
+                },
+                "description": "Signs in the seeded platform administrator and stores the access and refresh tokens in the active Postman environment."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "if (pm.response.code === 200) {",
+                      "  const body = pm.response.json();",
+                      "  pm.environment.set('accessToken', body.accessToken);",
+                      "  pm.environment.set('refreshToken', body.refreshToken);",
+                      "}",
+                      "",
+                      "pm.test('Returns both tokens', function () {",
+                      "  const body = pm.response.json();",
+                      "  pm.expect(body.accessToken).to.be.a('string');",
+                      "  pm.expect(body.refreshToken).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get current user",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/authentication/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "authentication", "me"]
+                },
+                "description": "Returns the authenticated user and current platform roles/permissions."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Returns the authenticated user', function () {",
+                      "  pm.expect(pm.response.json().id).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Refresh tokens",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/authentication/refresh",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "authentication", "refresh"]
+                },
+                "description": "Rotates the refresh token. The active environment is updated with the new token pair; the old refresh token cannot be reused."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "if (pm.response.code === 200) {",
+                      "  const body = pm.response.json();",
+                      "  pm.environment.set('accessToken', body.accessToken);",
+                      "  pm.environment.set('refreshToken', body.refreshToken);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Logout",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/authentication/logout",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "authentication", "logout"]
+                },
+                "description": "Revokes the current session and clears the local token variables after a successful logout."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "if (pm.response.code === 200) {",
+                      "  pm.environment.unset('accessToken');",
+                      "  pm.environment.unset('refreshToken');",
+                      "}",
+                      "",
+                      "pm.test('Confirms logout', function () {",
                       "  pm.expect(pm.response.json().success).to.eql(true);",
                       "});"
                     ]

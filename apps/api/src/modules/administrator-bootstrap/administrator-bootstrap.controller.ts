@@ -8,7 +8,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { AdministratorBootstrapService } from './administrator-bootstrap.service.js';
+import { AdministratorBootstrapService } from './services/administrator-bootstrap.service.js';
 import { BootstrapAdministratorDto } from './dto/bootstrap-administrator.dto.js';
 import { BootstrapSetupGuard } from './guards/bootstrap-setup.guard.js';
 

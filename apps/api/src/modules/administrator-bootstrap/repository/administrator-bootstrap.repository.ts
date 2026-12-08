@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service.js';
-import type { BootstrapRequestMetadata } from './interfaces/bootstrap-result.interface.js';
+import { PrismaService } from '../../../database/prisma.service.js';
+import type { BootstrapRequestMetadata } from '../interfaces/bootstrap-result.interface.js';
 
 interface CreateInitialCredentialInput {
   issuer: string;

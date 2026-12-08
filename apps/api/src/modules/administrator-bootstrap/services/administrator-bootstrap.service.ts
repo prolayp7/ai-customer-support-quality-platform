@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
-import { AdministratorBootstrapRepository } from './administrator-bootstrap.repository.js';
-import { BootstrapAdministratorDto } from './dto/bootstrap-administrator.dto.js';
-import type { BootstrapRequestMetadata } from './interfaces/bootstrap-result.interface.js';
+import { AdministratorBootstrapRepository } from '../repository/administrator-bootstrap.repository.js';
+import { BootstrapAdministratorDto } from '../dto/bootstrap-administrator.dto.js';
+import type { BootstrapRequestMetadata } from '../interfaces/bootstrap-result.interface.js';
 
 @Injectable()
 export class AdministratorBootstrapService {

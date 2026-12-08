@@ -26,6 +26,12 @@ describe('PasswordService', () => {
         passwordService.verifyPassword(hashedPassword, 'incorrect password'),
       ).resolves.toBe(false);
     });
+
+    it('can perform a dummy verification for an unknown account', async () => {
+      await expect(
+        passwordService.verifyDummyPassword('incorrect password'),
+      ).resolves.toBeUndefined();
+    });
   });
 
   describe('needsRehash', () => {

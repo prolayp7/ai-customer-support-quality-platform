@@ -26,6 +26,24 @@ This package extends the existing AI QA Platform control-plane Prisma schema for
 - Apply rate limiting to login and refresh endpoints. Use generic login failure responses to avoid account enumeration.
 - `PlatformAuthEvent` is append-oriented. Restrict ordinary runtime DB permissions from updating/deleting audit events where practical.
 
+## NestJS authentication endpoints
+
+The API exposes `POST /api/v1/authentication/login`,
+`POST /api/v1/authentication/refresh`, `POST /api/v1/authentication/logout`,
+and `GET /api/v1/authentication/me`. Access tokens are short-lived HS256 JWTs;
+refresh tokens are opaque, stored only as SHA-256 hashes, and rotated on use.
+Reusing a rotated refresh token revokes its active token family.
+
+Set `JWT_ACCESS_SECRET` to at least 32 random bytes. Generate a value with
+`openssl rand -base64 48`; do not commit it. The
+`PLATFORM_ADMIN_IDENTITY_ISSUER` value must match the issuer used when seeding
+platform users. Public sign-up and password recovery are intentionally not
+provided; use the protected administrator bootstrap and tenant invitation
+flows already present in the application.
+Credentials are locked for 15 minutes after five failed attempts. Apply
+network-level rate limiting at the API gateway or reverse proxy before
+exposing these endpoints publicly.
+
 ## Apply migration
 
 First ensure the existing migration history is healthy and the database is backed up. Copy the updated schema into `apps/api/prisma/schema.prisma`, and copy the new migration directory into `apps/api/prisma/migrations/`.

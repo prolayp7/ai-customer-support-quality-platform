@@ -17,6 +17,7 @@
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:password": "vitest run test/unit/authentication/password.service.spec.ts",
+    "test:authenticate": "vitest run test/unit/authentication/authentication.service.spec.ts",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
