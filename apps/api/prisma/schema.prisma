@@ -5,12 +5,14 @@
 // Connection URL is configured in prisma.config.ts (not in this file).
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["multiSchema"]
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
   schemas  = ["app"]
 }
 
@@ -69,6 +71,10 @@ model Tenant {
   provisioningJobs TenantProvisioningJob[]
   migrationRuns    TenantMigrationRun[]
   auditLogs        PlatformAuditLog[]
+  outboxEvents     PlatformOutboxEvent[]
+  schemaVersions  TenantSchemaVersion[]
+  resourceUsage   TenantResourceUsage[]
+  healthChecks    TenantHealthCheck[]
 
   @@index([status], map: "ix_tenants_status")
   @@map("tenants")
@@ -245,9 +251,12 @@ model TenantDatabasePlacement {
   createdAt                DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   retiredAt                DateTime? @map("retired_at") @db.Timestamptz(6)
 
-  tenant        Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  cluster       DatabaseCluster      @relation(fields: [databaseClusterId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  migrationRuns TenantMigrationRun[]
+  tenant          Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  cluster         DatabaseCluster        @relation(fields: [databaseClusterId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  migrationRuns   TenantMigrationRun[]
+  schemaVersions  TenantSchemaVersion[]
+  resourceUsage   TenantResourceUsage[]
+  healthChecks    TenantHealthCheck[]
 
   @@unique([id, tenantId], map: "uq_tenant_database_placements_id_tenant")
   @@unique([databaseClusterId, databaseName], map: "uq_cluster_database_name")
@@ -517,5 +526,133 @@ model PlatformAuthEvent {
   @@index([outcome, createdAt], map: "ix_platform_auth_events_outcome_created")
   @@index([createdAt], map: "ix_platform_auth_events_created_at")
   @@map("platform_auth_events")
+  @@schema("app")
+}
+
+
+// -----------------------------------------------------------------------------
+// Platform transactional outbox
+// -----------------------------------------------------------------------------
+
+model PlatformOutboxEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String?   @map("tenant_id") @db.Uuid
+  eventType      String    @map("event_type") @db.VarChar(150)
+  eventVersion   Int       @default(1) @map("event_version")
+  aggregateType  String    @map("aggregate_type") @db.VarChar(100)
+  aggregateId    String    @map("aggregate_id") @db.VarChar(255)
+  idempotencyKey String?   @map("idempotency_key") @db.VarChar(255)
+  payload        Json      @db.JsonB
+  headers        Json?     @db.JsonB
+  status         String    @default("PENDING") @db.VarChar(30)
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(10) @map("max_attempts")
+  availableAt    DateTime  @default(now()) @map("available_at") @db.Timestamptz(6)
+  lockedAt       DateTime? @map("locked_at") @db.Timestamptz(6)
+  lockedBy       String?   @map("locked_by") @db.VarChar(150)
+  publishedAt    DateTime? @map("published_at") @db.Timestamptz(6)
+  lastError      String?   @map("last_error") @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  // Globally unique idempotency key. Include the tenant ID in the key generated
+  // by the producer when the logical operation is tenant-scoped.
+  @@unique([idempotencyKey], map: "uq_platform_outbox_idempotency_key")
+  @@index([status, availableAt, createdAt], map: "ix_platform_outbox_dispatch")
+  @@index([aggregateType, aggregateId, createdAt], map: "ix_platform_outbox_aggregate")
+  @@index([tenantId, createdAt], map: "ix_platform_outbox_tenant_created")
+  @@index([eventType, createdAt], map: "ix_platform_outbox_type_created")
+  @@map("platform_outbox_events")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Current tenant schema-version snapshot
+// -----------------------------------------------------------------------------
+
+model TenantSchemaVersion {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  placementId    String    @map("placement_id") @db.Uuid
+  component      String    @db.VarChar(30)
+  schemaName     String    @map("schema_name") @db.VarChar(100)
+  version        String    @db.VarChar(150)
+  checksum       String    @db.VarChar(255)
+  status         String    @default("CURRENT") @db.VarChar(30)
+  appliedAt      DateTime  @map("applied_at") @db.Timestamptz(6)
+  verifiedAt     DateTime? @map("verified_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant    Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  placement TenantDatabasePlacement @relation(fields: [placementId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+
+  // One current version record for each independently migrated component
+  // (for example BUSINESS and AI) on a tenant database placement.
+  @@unique([placementId, component], map: "uq_tenant_schema_version_placement_component")
+  @@index([tenantId, component], map: "ix_tenant_schema_versions_tenant_component")
+  @@index([status, updatedAt], map: "ix_tenant_schema_versions_status_updated")
+  @@map("tenant_schema_versions")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Tenant resource-usage snapshots
+// -----------------------------------------------------------------------------
+
+model TenantResourceUsage {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  placementId   String   @map("placement_id") @db.Uuid
+  metricKey     String   @map("metric_key") @db.VarChar(120)
+  dimensionKey  String   @default("default") @map("dimension_key") @db.VarChar(150)
+  value         Decimal  @db.Decimal(20, 6)
+  unit          String   @db.VarChar(40)
+  periodStart   DateTime @map("period_start") @db.Timestamptz(6)
+  periodEnd     DateTime @map("period_end") @db.Timestamptz(6)
+  measuredAt    DateTime @default(now()) @map("measured_at") @db.Timestamptz(6)
+  source        String   @default("SYSTEM") @db.VarChar(80)
+  dimensions    Json?    @db.JsonB
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant    Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  placement TenantDatabasePlacement @relation(fields: [placementId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+
+  // dimensionKey distinguishes separate measurements for the same metric and
+  // period, such as provider/model or storage class.
+  @@unique([placementId, metricKey, dimensionKey, periodStart], map: "uq_tenant_usage_placement_metric_dimension_period")
+  @@index([tenantId, metricKey, periodStart], map: "ix_tenant_resource_usage_tenant_metric_period")
+  @@index([placementId, periodStart], map: "ix_tenant_resource_usage_placement_period")
+  @@index([measuredAt], map: "ix_tenant_resource_usage_measured_at")
+  @@map("tenant_resource_usage")
+  @@schema("app")
+}
+
+// -----------------------------------------------------------------------------
+// Tenant infrastructure health-check history
+// -----------------------------------------------------------------------------
+
+model TenantHealthCheck {
+  id            String    @id @default(uuid()) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  placementId   String    @map("placement_id") @db.Uuid
+  component     String    @db.VarChar(80)
+  checkType     String    @map("check_type") @db.VarChar(100)
+  status        String    @db.VarChar(30)
+  checkedAt     DateTime  @default(now()) @map("checked_at") @db.Timestamptz(6)
+  durationMs    Int?      @map("duration_ms")
+  details       Json?     @db.JsonB
+  errorCode     String?   @map("error_code") @db.VarChar(100)
+  errorMessage  String?   @map("error_message") @db.Text
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant    Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  placement TenantDatabasePlacement @relation(fields: [placementId, tenantId], references: [id, tenantId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([tenantId, checkedAt], map: "ix_tenant_health_checks_tenant_checked")
+  @@index([placementId, checkedAt], map: "ix_tenant_health_checks_placement_checked")
+  @@index([component, status, checkedAt], map: "ix_tenant_health_checks_component_status_checked")
+  @@map("tenant_health_checks")
   @@schema("app")
 }
