@@ -1,5 +1,5 @@
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
+import { AppController } from '../../src/app.controller.js';
+import { AppService } from '../../src/app.service.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('AppController', () => {
