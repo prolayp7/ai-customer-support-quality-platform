@@ -161,3 +161,23 @@ export type PlatformUserSession = Prisma.PlatformUserSessionModel
  * 
  */
 export type PlatformAuthEvent = Prisma.PlatformAuthEventModel
+/**
+ * Model PlatformOutboxEvent
+ * 
+ */
+export type PlatformOutboxEvent = Prisma.PlatformOutboxEventModel
+/**
+ * Model TenantSchemaVersion
+ * 
+ */
+export type TenantSchemaVersion = Prisma.TenantSchemaVersionModel
+/**
+ * Model TenantResourceUsage
+ * 
+ */
+export type TenantResourceUsage = Prisma.TenantResourceUsageModel
+/**
+ * Model TenantHealthCheck
+ * 
+ */
+export type TenantHealthCheck = Prisma.TenantHealthCheckModel

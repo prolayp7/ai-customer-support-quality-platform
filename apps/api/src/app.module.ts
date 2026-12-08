@@ -5,6 +5,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AdministratorBootstrapModule } from './modules/administrator-bootstrap/administrator-bootstrap.module.js';
 import { AuthenticationModule } from './modules/authentication/authentication.module.js';
+import { TenantsModule } from './modules/tenants/tenants.module.js';
 
 const env = (globalThis as typeof globalThis & {
   process?: { env?: Record<string, string | undefined> };
@@ -28,6 +29,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'api',
     }),
     AuthenticationModule,
+    TenantsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

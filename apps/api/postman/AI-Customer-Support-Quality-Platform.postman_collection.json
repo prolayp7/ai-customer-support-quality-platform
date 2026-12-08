@@ -1,13 +1,58 @@
 {
   "info": {
     "name": "AI Customer Support Quality Platform API",
-    "description": "Requests for the currently implemented API. Use an active Postman environment and set adminEmail/adminPassword for the seeded administrator. Before bootstrap, set PLATFORM_BOOTSTRAP_ENABLED=true and a PLATFORM_BOOTSTRAP_SECRET of at least 32 characters on the API; set bootstrapSecret to the same value and confirmAdminPassword to match adminPassword. Bootstrap is a one-time operation. The API also requires JWT_ACCESS_SECRET and PLATFORM_ADMIN_IDENTITY_ISSUER. Login and refresh save tokens to the active environment; run the authentication requests in order.",
+    "description": "Requests for the currently implemented API. Use an active Postman environment and set adminEmail/adminPassword for the seeded administrator. Keep passwords, bootstrap secrets, and tokens in a local Postman environment; secret collection defaults are intentionally blank. Before bootstrap, set PLATFORM_BOOTSTRAP_ENABLED=true and a PLATFORM_BOOTSTRAP_SECRET of at least 32 characters on the API; set bootstrapSecret to the same value and confirmAdminPassword to match adminPassword. Bootstrap is a one-time operation. The API also requires JWT_ACCESS_SECRET and PLATFORM_ADMIN_IDENTITY_ISSUER. Login and refresh save tokens to the active environment; run the authentication requests in order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@aiq.com",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "confirmAdminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bootstrapSecret",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "provisioningJobId",
+      "value": "",
       "type": "string"
     }
   ],
@@ -149,6 +194,7 @@
                       "",
                       "if (pm.response.code === 200) {",
                       "  const body = pm.response.json();",
+                      "  pm.environment.set('authToken', body.accessToken);",
                       "  pm.environment.set('accessToken', body.accessToken);",
                       "  pm.environment.set('refreshToken', body.refreshToken);",
                       "}",
@@ -170,7 +216,7 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{accessToken}}",
+                    "value": "Bearer {{authToken}}",
                     "type": "text"
                   }
                 ],
@@ -239,6 +285,7 @@
                       "",
                       "if (pm.response.code === 200) {",
                       "  const body = pm.response.json();",
+                      "  pm.environment.set('authToken', body.accessToken);",
                       "  pm.environment.set('accessToken', body.accessToken);",
                       "  pm.environment.set('refreshToken', body.refreshToken);",
                       "}"
@@ -254,7 +301,7 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{accessToken}}",
+                    "value": "Bearer {{authToken}}",
                     "type": "text"
                   }
                 ],
@@ -277,12 +324,418 @@
                       "});",
                       "",
                       "if (pm.response.code === 200) {",
+                      "  pm.environment.unset('authToken');",
                       "  pm.environment.unset('accessToken');",
                       "  pm.environment.unset('refreshToken');",
                       "}",
                       "",
                       "pm.test('Confirms logout', function () {",
                       "  pm.expect(pm.response.json().success).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Tenant Management (Platform Super Admin)",
+          "description": "All requests require a valid access token for a user with the platform_super_admin role. Create a tenant first to populate tenantId and provisioningJobId in the active environment. Provisioning is asynchronous; this collection does not create tenant databases.",
+          "item": [
+            {
+              "name": "Create tenant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{authToken}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Example Support Organization\",\n  \"slug\": \"postman-{{$guid}}\",\n  \"defaultTimezone\": \"UTC\",\n  \"defaultLocale\": \"en\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tenants",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "tenants"]
+                },
+                "description": "Creates the tenant, initial provisioning job and steps, audit record, and outbox event in one transaction. Returns 202; the tenant remains PROVISIONING until a worker completes provisioning."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 202 Accepted', function () {",
+                      "  pm.response.to.have.status(202);",
+                      "});",
+                      "",
+                      "if (pm.response.code === 202) {",
+                      "  const body = pm.response.json();",
+                      "  if (body.tenant && body.tenant.id) {",
+                      "    pm.environment.set('tenantId', body.tenant.id);",
+                      "  }",
+                      "  if (body.provisioningJob && body.provisioningJob.id) {",
+                      "    pm.environment.set('provisioningJobId', body.provisioningJob.id);",
+                      "  }",
+                      "  pm.test('Returns a provisioning target', function () {",
+                      "    pm.expect(body.tenant.status).to.eql('PROVISIONING');",
+                      "    pm.expect(body.provisioningJob.status).to.eql('PENDING');",
+                      "    pm.expect(body.steps).to.be.an('array').that.is.not.empty;",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "List tenants",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{authToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tenants?page=1&limit=20&sortBy=createdAt&sortOrder=desc",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "tenants"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" },
+                    { "key": "sortBy", "value": "createdAt" },
+                    { "key": "sortOrder", "value": "desc" }
+                  ]
+                },
+                "description": "Lists tenants with database-level pagination. Optional filters include search, status, createdFrom, and createdTo."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Returns paginated data and metadata', function () {",
+                      "  const body = pm.response.json();",
+                      "  pm.expect(body.data).to.be.an('array');",
+                      "  pm.expect(body.meta).to.include.all.keys('page', 'limit', 'total', 'totalPages');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get tenant details",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{authToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tenants/{{tenantId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "tenants", "{{tenantId}}"]
+                },
+                "description": "Returns tenant metadata, domains, safe placement details, and the latest provisioning summary."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Returns the requested tenant', function () {",
+                      "  pm.expect(pm.response.json().id).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Update tenant",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{authToken}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Updated Support Organization\",\n  \"defaultTimezone\": \"UTC\",\n  \"defaultLocale\": \"en\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tenants/{{tenantId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "tenants", "{{tenantId}}"]
+                },
+                "description": "Updates tenant name, default timezone, or locale. The tenant slug is immutable."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get provisioning status",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{authToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tenants/{{tenantId}}/provisioning",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "tenants", "{{tenantId}}", "provisioning"]
+                },
+                "description": "Returns recent provisioning jobs, steps, and attempt states without exposing internal error text."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Returns provisioning job history', function () {",
+                      "  pm.expect(pm.response.json().jobs).to.be.an('array');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Retry failed provisioning",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{authToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tenants/{{tenantId}}/provisioning/retry",
+                  "host": ["{{baseUrl}}"],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tenants",
+                    "{{tenantId}}",
+                    "provisioning",
+                    "retry"
+                  ]
+                },
+                "description": "Returns 202 and schedules only failed/pending steps. This requires a tenant in FAILED status with a failed job; otherwise the API returns 409."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 202 Accepted', function () {",
+                      "  pm.response.to.have.status(202);",
+                      "});",
+                      "",
+                      "if (pm.response.code === 202) {",
+                      "  const body = pm.response.json();",
+                      "  if (body.provisioningJob && body.provisioningJob.id) {",
+                      "    pm.environment.set('provisioningJobId', body.provisioningJob.id);",
+                      "  }",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get database placement",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{authToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tenants/{{tenantId}}/database",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "tenants", "{{tenantId}}", "database"]
+                },
+                "description": "Returns current placement and safe cluster information, or the selected target cluster before placement registration. Secret references are omitted."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Does not expose secret references', function () {",
+                      "  const body = JSON.stringify(pm.response.json());",
+                      "  pm.expect(body).not.to.include('runtimeSecretReference');",
+                      "  pm.expect(body).not.to.include('migrationSecretReference');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get tenant health",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{authToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tenants/{{tenantId}}/health",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "tenants", "{{tenantId}}", "health"]
+                },
+                "description": "Returns up to 100 recent health-check summaries."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Returns health checks', function () {",
+                      "  pm.expect(pm.response.json().checks).to.be.an('array');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Change tenant status",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{authToken}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"SUSPENDED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tenants/{{tenantId}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "tenants", "{{tenantId}}", "status"]
+                },
+                "description": "Suspends an ACTIVE tenant. Use ACTIVE to reactivate a SUSPENDED tenant. Provisioning status transitions are controlled by the provisioning workflow."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Returns HTTP 200 for a valid lifecycle transition', function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Tenant is suspended', function () {",
+                      "  pm.expect(pm.response.json().status).to.eql('SUSPENDED');",
                       "});"
                     ]
                   }

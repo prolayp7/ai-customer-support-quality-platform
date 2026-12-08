@@ -74,7 +74,11 @@ export const ModelName = {
   PlatformAuditLog: 'PlatformAuditLog',
   PlatformUserCredential: 'PlatformUserCredential',
   PlatformUserSession: 'PlatformUserSession',
-  PlatformAuthEvent: 'PlatformAuthEvent'
+  PlatformAuthEvent: 'PlatformAuthEvent',
+  PlatformOutboxEvent: 'PlatformOutboxEvent',
+  TenantSchemaVersion: 'TenantSchemaVersion',
+  TenantResourceUsage: 'TenantResourceUsage',
+  TenantHealthCheck: 'TenantHealthCheck'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,6 +418,85 @@ export const PlatformAuthEventScalarFieldEnum = {
 export type PlatformAuthEventScalarFieldEnum = (typeof PlatformAuthEventScalarFieldEnum)[keyof typeof PlatformAuthEventScalarFieldEnum]
 
 
+export const PlatformOutboxEventScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  eventType: 'eventType',
+  eventVersion: 'eventVersion',
+  aggregateType: 'aggregateType',
+  aggregateId: 'aggregateId',
+  idempotencyKey: 'idempotencyKey',
+  payload: 'payload',
+  headers: 'headers',
+  status: 'status',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  availableAt: 'availableAt',
+  lockedAt: 'lockedAt',
+  lockedBy: 'lockedBy',
+  publishedAt: 'publishedAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt'
+} as const
+
+export type PlatformOutboxEventScalarFieldEnum = (typeof PlatformOutboxEventScalarFieldEnum)[keyof typeof PlatformOutboxEventScalarFieldEnum]
+
+
+export const TenantSchemaVersionScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  placementId: 'placementId',
+  component: 'component',
+  schemaName: 'schemaName',
+  version: 'version',
+  checksum: 'checksum',
+  status: 'status',
+  appliedAt: 'appliedAt',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TenantSchemaVersionScalarFieldEnum = (typeof TenantSchemaVersionScalarFieldEnum)[keyof typeof TenantSchemaVersionScalarFieldEnum]
+
+
+export const TenantResourceUsageScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  placementId: 'placementId',
+  metricKey: 'metricKey',
+  dimensionKey: 'dimensionKey',
+  value: 'value',
+  unit: 'unit',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  measuredAt: 'measuredAt',
+  source: 'source',
+  dimensions: 'dimensions',
+  createdAt: 'createdAt'
+} as const
+
+export type TenantResourceUsageScalarFieldEnum = (typeof TenantResourceUsageScalarFieldEnum)[keyof typeof TenantResourceUsageScalarFieldEnum]
+
+
+export const TenantHealthCheckScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  placementId: 'placementId',
+  component: 'component',
+  checkType: 'checkType',
+  status: 'status',
+  checkedAt: 'checkedAt',
+  durationMs: 'durationMs',
+  details: 'details',
+  errorCode: 'errorCode',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt'
+} as const
+
+export type TenantHealthCheckScalarFieldEnum = (typeof TenantHealthCheckScalarFieldEnum)[keyof typeof TenantHealthCheckScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -428,6 +511,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

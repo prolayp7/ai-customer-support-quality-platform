@@ -239,6 +239,10 @@ export type TenantWhereInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobListRelationFilter
   migrationRuns?: Prisma.TenantMigrationRunListRelationFilter
   auditLogs?: Prisma.PlatformAuditLogListRelationFilter
+  outboxEvents?: Prisma.PlatformOutboxEventListRelationFilter
+  schemaVersions?: Prisma.TenantSchemaVersionListRelationFilter
+  resourceUsage?: Prisma.TenantResourceUsageListRelationFilter
+  healthChecks?: Prisma.TenantHealthCheckListRelationFilter
 }
 
 export type TenantOrderByWithRelationInput = {
@@ -262,6 +266,10 @@ export type TenantOrderByWithRelationInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobOrderByRelationAggregateInput
   migrationRuns?: Prisma.TenantMigrationRunOrderByRelationAggregateInput
   auditLogs?: Prisma.PlatformAuditLogOrderByRelationAggregateInput
+  outboxEvents?: Prisma.PlatformOutboxEventOrderByRelationAggregateInput
+  schemaVersions?: Prisma.TenantSchemaVersionOrderByRelationAggregateInput
+  resourceUsage?: Prisma.TenantResourceUsageOrderByRelationAggregateInput
+  healthChecks?: Prisma.TenantHealthCheckOrderByRelationAggregateInput
 }
 
 export type TenantWhereUniqueInput = Prisma.AtLeast<{
@@ -288,6 +296,10 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   provisioningJobs?: Prisma.TenantProvisioningJobListRelationFilter
   migrationRuns?: Prisma.TenantMigrationRunListRelationFilter
   auditLogs?: Prisma.PlatformAuditLogListRelationFilter
+  outboxEvents?: Prisma.PlatformOutboxEventListRelationFilter
+  schemaVersions?: Prisma.TenantSchemaVersionListRelationFilter
+  resourceUsage?: Prisma.TenantResourceUsageListRelationFilter
+  healthChecks?: Prisma.TenantHealthCheckListRelationFilter
 }, "id" | "slug">
 
 export type TenantOrderByWithAggregationInput = {
@@ -345,6 +357,10 @@ export type TenantCreateInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateInput = {
@@ -368,6 +384,10 @@ export type TenantUncheckedCreateInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUpdateInput = {
@@ -391,6 +411,10 @@ export type TenantUpdateInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateInput = {
@@ -414,6 +438,10 @@ export type TenantUncheckedUpdateInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateManyInput = {
@@ -642,6 +670,64 @@ export type TenantUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.TenantUpdateWithoutAuditLogsInput>, Prisma.TenantUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type TenantCreateNestedOneWithoutOutboxEventsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutOutboxEventsInput, Prisma.TenantUncheckedCreateWithoutOutboxEventsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOutboxEventsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneWithoutOutboxEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutOutboxEventsInput, Prisma.TenantUncheckedCreateWithoutOutboxEventsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOutboxEventsInput
+  upsert?: Prisma.TenantUpsertWithoutOutboxEventsInput
+  disconnect?: Prisma.TenantWhereInput | boolean
+  delete?: Prisma.TenantWhereInput | boolean
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutOutboxEventsInput, Prisma.TenantUpdateWithoutOutboxEventsInput>, Prisma.TenantUncheckedUpdateWithoutOutboxEventsInput>
+}
+
+export type TenantCreateNestedOneWithoutSchemaVersionsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutSchemaVersionsInput, Prisma.TenantUncheckedCreateWithoutSchemaVersionsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutSchemaVersionsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutSchemaVersionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutSchemaVersionsInput, Prisma.TenantUncheckedCreateWithoutSchemaVersionsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutSchemaVersionsInput
+  upsert?: Prisma.TenantUpsertWithoutSchemaVersionsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutSchemaVersionsInput, Prisma.TenantUpdateWithoutSchemaVersionsInput>, Prisma.TenantUncheckedUpdateWithoutSchemaVersionsInput>
+}
+
+export type TenantCreateNestedOneWithoutResourceUsageInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutResourceUsageInput, Prisma.TenantUncheckedCreateWithoutResourceUsageInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutResourceUsageInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutResourceUsageNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutResourceUsageInput, Prisma.TenantUncheckedCreateWithoutResourceUsageInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutResourceUsageInput
+  upsert?: Prisma.TenantUpsertWithoutResourceUsageInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutResourceUsageInput, Prisma.TenantUpdateWithoutResourceUsageInput>, Prisma.TenantUncheckedUpdateWithoutResourceUsageInput>
+}
+
+export type TenantCreateNestedOneWithoutHealthChecksInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutHealthChecksInput, Prisma.TenantUncheckedCreateWithoutHealthChecksInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutHealthChecksInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutHealthChecksNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutHealthChecksInput, Prisma.TenantUncheckedCreateWithoutHealthChecksInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutHealthChecksInput
+  upsert?: Prisma.TenantUpsertWithoutHealthChecksInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutHealthChecksInput, Prisma.TenantUpdateWithoutHealthChecksInput>, Prisma.TenantUncheckedUpdateWithoutHealthChecksInput>
+}
+
 export type TenantCreateWithoutMembershipsInput = {
   id?: string
   name: string
@@ -662,6 +748,10 @@ export type TenantCreateWithoutMembershipsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutMembershipsInput = {
@@ -684,6 +774,10 @@ export type TenantUncheckedCreateWithoutMembershipsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutMembershipsInput = {
@@ -722,6 +816,10 @@ export type TenantUpdateWithoutMembershipsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutMembershipsInput = {
@@ -744,6 +842,10 @@ export type TenantUncheckedUpdateWithoutMembershipsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutInvitationsInput = {
@@ -766,6 +868,10 @@ export type TenantCreateWithoutInvitationsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutInvitationsInput = {
@@ -788,6 +894,10 @@ export type TenantUncheckedCreateWithoutInvitationsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutInvitationsInput = {
@@ -826,6 +936,10 @@ export type TenantUpdateWithoutInvitationsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutInvitationsInput = {
@@ -848,6 +962,10 @@ export type TenantUncheckedUpdateWithoutInvitationsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutRolesInput = {
@@ -870,6 +988,10 @@ export type TenantCreateWithoutRolesInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutRolesInput = {
@@ -892,6 +1014,10 @@ export type TenantUncheckedCreateWithoutRolesInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutRolesInput = {
@@ -930,6 +1056,10 @@ export type TenantUpdateWithoutRolesInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutRolesInput = {
@@ -952,6 +1082,10 @@ export type TenantUncheckedUpdateWithoutRolesInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutPermissionsInput = {
@@ -974,6 +1108,10 @@ export type TenantCreateWithoutPermissionsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutPermissionsInput = {
@@ -996,6 +1134,10 @@ export type TenantUncheckedCreateWithoutPermissionsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutPermissionsInput = {
@@ -1034,6 +1176,10 @@ export type TenantUpdateWithoutPermissionsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutPermissionsInput = {
@@ -1056,6 +1202,10 @@ export type TenantUncheckedUpdateWithoutPermissionsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutDomainsInput = {
@@ -1078,6 +1228,10 @@ export type TenantCreateWithoutDomainsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutDomainsInput = {
@@ -1100,6 +1254,10 @@ export type TenantUncheckedCreateWithoutDomainsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutDomainsInput = {
@@ -1138,6 +1296,10 @@ export type TenantUpdateWithoutDomainsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutDomainsInput = {
@@ -1160,6 +1322,10 @@ export type TenantUncheckedUpdateWithoutDomainsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutPlacementsInput = {
@@ -1182,6 +1348,10 @@ export type TenantCreateWithoutPlacementsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutPlacementsInput = {
@@ -1204,6 +1374,10 @@ export type TenantUncheckedCreateWithoutPlacementsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutPlacementsInput = {
@@ -1242,6 +1416,10 @@ export type TenantUpdateWithoutPlacementsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutPlacementsInput = {
@@ -1264,6 +1442,10 @@ export type TenantUncheckedUpdateWithoutPlacementsInput = {
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProvisioningJobsInput = {
@@ -1286,6 +1468,10 @@ export type TenantCreateWithoutProvisioningJobsInput = {
   placements?: Prisma.TenantDatabasePlacementCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProvisioningJobsInput = {
@@ -1308,6 +1494,10 @@ export type TenantUncheckedCreateWithoutProvisioningJobsInput = {
   placements?: Prisma.TenantDatabasePlacementUncheckedCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProvisioningJobsInput = {
@@ -1346,6 +1536,10 @@ export type TenantUpdateWithoutProvisioningJobsInput = {
   placements?: Prisma.TenantDatabasePlacementUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProvisioningJobsInput = {
@@ -1368,6 +1562,10 @@ export type TenantUncheckedUpdateWithoutProvisioningJobsInput = {
   placements?: Prisma.TenantDatabasePlacementUncheckedUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutMigrationRunsInput = {
@@ -1390,6 +1588,10 @@ export type TenantCreateWithoutMigrationRunsInput = {
   placements?: Prisma.TenantDatabasePlacementCreateNestedManyWithoutTenantInput
   provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutMigrationRunsInput = {
@@ -1412,6 +1614,10 @@ export type TenantUncheckedCreateWithoutMigrationRunsInput = {
   placements?: Prisma.TenantDatabasePlacementUncheckedCreateNestedManyWithoutTenantInput
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutMigrationRunsInput = {
@@ -1450,6 +1656,10 @@ export type TenantUpdateWithoutMigrationRunsInput = {
   placements?: Prisma.TenantDatabasePlacementUpdateManyWithoutTenantNestedInput
   provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutMigrationRunsInput = {
@@ -1472,6 +1682,10 @@ export type TenantUncheckedUpdateWithoutMigrationRunsInput = {
   placements?: Prisma.TenantDatabasePlacementUncheckedUpdateManyWithoutTenantNestedInput
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
   auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutAuditLogsInput = {
@@ -1494,6 +1708,10 @@ export type TenantCreateWithoutAuditLogsInput = {
   placements?: Prisma.TenantDatabasePlacementCreateNestedManyWithoutTenantInput
   provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutAuditLogsInput = {
@@ -1516,6 +1734,10 @@ export type TenantUncheckedCreateWithoutAuditLogsInput = {
   placements?: Prisma.TenantDatabasePlacementUncheckedCreateNestedManyWithoutTenantInput
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutAuditLogsInput = {
@@ -1554,6 +1776,10 @@ export type TenantUpdateWithoutAuditLogsInput = {
   placements?: Prisma.TenantDatabasePlacementUpdateManyWithoutTenantNestedInput
   provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutAuditLogsInput = {
@@ -1576,6 +1802,490 @@ export type TenantUncheckedUpdateWithoutAuditLogsInput = {
   placements?: Prisma.TenantDatabasePlacementUncheckedUpdateManyWithoutTenantNestedInput
   provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
   migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutOutboxEventsInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  defaultTimezone?: string
+  defaultLocale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.TenantInvitationCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  permissions?: Prisma.TenantPermissionCreateNestedManyWithoutTenantInput
+  domains?: Prisma.TenantDomainCreateNestedManyWithoutTenantInput
+  placements?: Prisma.TenantDatabasePlacementCreateNestedManyWithoutTenantInput
+  provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
+  migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutOutboxEventsInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  defaultTimezone?: string
+  defaultLocale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.TenantInvitationUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  permissions?: Prisma.TenantPermissionUncheckedCreateNestedManyWithoutTenantInput
+  domains?: Prisma.TenantDomainUncheckedCreateNestedManyWithoutTenantInput
+  placements?: Prisma.TenantDatabasePlacementUncheckedCreateNestedManyWithoutTenantInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
+  migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutOutboxEventsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutOutboxEventsInput, Prisma.TenantUncheckedCreateWithoutOutboxEventsInput>
+}
+
+export type TenantUpsertWithoutOutboxEventsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutOutboxEventsInput, Prisma.TenantUncheckedUpdateWithoutOutboxEventsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutOutboxEventsInput, Prisma.TenantUncheckedCreateWithoutOutboxEventsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutOutboxEventsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutOutboxEventsInput, Prisma.TenantUncheckedUpdateWithoutOutboxEventsInput>
+}
+
+export type TenantUpdateWithoutOutboxEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultTimezone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.TenantInvitationUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  permissions?: Prisma.TenantPermissionUpdateManyWithoutTenantNestedInput
+  domains?: Prisma.TenantDomainUpdateManyWithoutTenantNestedInput
+  placements?: Prisma.TenantDatabasePlacementUpdateManyWithoutTenantNestedInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
+  migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutOutboxEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultTimezone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.TenantInvitationUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  permissions?: Prisma.TenantPermissionUncheckedUpdateManyWithoutTenantNestedInput
+  domains?: Prisma.TenantDomainUncheckedUpdateManyWithoutTenantNestedInput
+  placements?: Prisma.TenantDatabasePlacementUncheckedUpdateManyWithoutTenantNestedInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
+  migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutSchemaVersionsInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  defaultTimezone?: string
+  defaultLocale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.TenantInvitationCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  permissions?: Prisma.TenantPermissionCreateNestedManyWithoutTenantInput
+  domains?: Prisma.TenantDomainCreateNestedManyWithoutTenantInput
+  placements?: Prisma.TenantDatabasePlacementCreateNestedManyWithoutTenantInput
+  provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
+  migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutSchemaVersionsInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  defaultTimezone?: string
+  defaultLocale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.TenantInvitationUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  permissions?: Prisma.TenantPermissionUncheckedCreateNestedManyWithoutTenantInput
+  domains?: Prisma.TenantDomainUncheckedCreateNestedManyWithoutTenantInput
+  placements?: Prisma.TenantDatabasePlacementUncheckedCreateNestedManyWithoutTenantInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
+  migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutSchemaVersionsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutSchemaVersionsInput, Prisma.TenantUncheckedCreateWithoutSchemaVersionsInput>
+}
+
+export type TenantUpsertWithoutSchemaVersionsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutSchemaVersionsInput, Prisma.TenantUncheckedUpdateWithoutSchemaVersionsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutSchemaVersionsInput, Prisma.TenantUncheckedCreateWithoutSchemaVersionsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutSchemaVersionsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutSchemaVersionsInput, Prisma.TenantUncheckedUpdateWithoutSchemaVersionsInput>
+}
+
+export type TenantUpdateWithoutSchemaVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultTimezone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.TenantInvitationUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  permissions?: Prisma.TenantPermissionUpdateManyWithoutTenantNestedInput
+  domains?: Prisma.TenantDomainUpdateManyWithoutTenantNestedInput
+  placements?: Prisma.TenantDatabasePlacementUpdateManyWithoutTenantNestedInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
+  migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutSchemaVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultTimezone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.TenantInvitationUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  permissions?: Prisma.TenantPermissionUncheckedUpdateManyWithoutTenantNestedInput
+  domains?: Prisma.TenantDomainUncheckedUpdateManyWithoutTenantNestedInput
+  placements?: Prisma.TenantDatabasePlacementUncheckedUpdateManyWithoutTenantNestedInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
+  migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutResourceUsageInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  defaultTimezone?: string
+  defaultLocale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.TenantInvitationCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  permissions?: Prisma.TenantPermissionCreateNestedManyWithoutTenantInput
+  domains?: Prisma.TenantDomainCreateNestedManyWithoutTenantInput
+  placements?: Prisma.TenantDatabasePlacementCreateNestedManyWithoutTenantInput
+  provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
+  migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutResourceUsageInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  defaultTimezone?: string
+  defaultLocale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.TenantInvitationUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  permissions?: Prisma.TenantPermissionUncheckedCreateNestedManyWithoutTenantInput
+  domains?: Prisma.TenantDomainUncheckedCreateNestedManyWithoutTenantInput
+  placements?: Prisma.TenantDatabasePlacementUncheckedCreateNestedManyWithoutTenantInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
+  migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutResourceUsageInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutResourceUsageInput, Prisma.TenantUncheckedCreateWithoutResourceUsageInput>
+}
+
+export type TenantUpsertWithoutResourceUsageInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutResourceUsageInput, Prisma.TenantUncheckedUpdateWithoutResourceUsageInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutResourceUsageInput, Prisma.TenantUncheckedCreateWithoutResourceUsageInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutResourceUsageInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutResourceUsageInput, Prisma.TenantUncheckedUpdateWithoutResourceUsageInput>
+}
+
+export type TenantUpdateWithoutResourceUsageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultTimezone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.TenantInvitationUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  permissions?: Prisma.TenantPermissionUpdateManyWithoutTenantNestedInput
+  domains?: Prisma.TenantDomainUpdateManyWithoutTenantNestedInput
+  placements?: Prisma.TenantDatabasePlacementUpdateManyWithoutTenantNestedInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
+  migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutResourceUsageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultTimezone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.TenantInvitationUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  permissions?: Prisma.TenantPermissionUncheckedUpdateManyWithoutTenantNestedInput
+  domains?: Prisma.TenantDomainUncheckedUpdateManyWithoutTenantNestedInput
+  placements?: Prisma.TenantDatabasePlacementUncheckedUpdateManyWithoutTenantNestedInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
+  migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  healthChecks?: Prisma.TenantHealthCheckUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutHealthChecksInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  defaultTimezone?: string
+  defaultLocale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.TenantInvitationCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  permissions?: Prisma.TenantPermissionCreateNestedManyWithoutTenantInput
+  domains?: Prisma.TenantDomainCreateNestedManyWithoutTenantInput
+  placements?: Prisma.TenantDatabasePlacementCreateNestedManyWithoutTenantInput
+  provisioningJobs?: Prisma.TenantProvisioningJobCreateNestedManyWithoutTenantInput
+  migrationRuns?: Prisma.TenantMigrationRunCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.PlatformAuditLogCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutHealthChecksInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: string
+  defaultTimezone?: string
+  defaultLocale?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.TenantInvitationUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  permissions?: Prisma.TenantPermissionUncheckedCreateNestedManyWithoutTenantInput
+  domains?: Prisma.TenantDomainUncheckedCreateNestedManyWithoutTenantInput
+  placements?: Prisma.TenantDatabasePlacementUncheckedCreateNestedManyWithoutTenantInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUncheckedCreateNestedManyWithoutTenantInput
+  migrationRuns?: Prisma.TenantMigrationRunUncheckedCreateNestedManyWithoutTenantInput
+  auditLogs?: Prisma.PlatformAuditLogUncheckedCreateNestedManyWithoutTenantInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedCreateNestedManyWithoutTenantInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutHealthChecksInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutHealthChecksInput, Prisma.TenantUncheckedCreateWithoutHealthChecksInput>
+}
+
+export type TenantUpsertWithoutHealthChecksInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutHealthChecksInput, Prisma.TenantUncheckedUpdateWithoutHealthChecksInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutHealthChecksInput, Prisma.TenantUncheckedCreateWithoutHealthChecksInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutHealthChecksInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutHealthChecksInput, Prisma.TenantUncheckedUpdateWithoutHealthChecksInput>
+}
+
+export type TenantUpdateWithoutHealthChecksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultTimezone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.TenantInvitationUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  permissions?: Prisma.TenantPermissionUpdateManyWithoutTenantNestedInput
+  domains?: Prisma.TenantDomainUpdateManyWithoutTenantNestedInput
+  placements?: Prisma.TenantDatabasePlacementUpdateManyWithoutTenantNestedInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUpdateManyWithoutTenantNestedInput
+  migrationRuns?: Prisma.TenantMigrationRunUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.PlatformAuditLogUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutHealthChecksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultTimezone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.TenantInvitationUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  permissions?: Prisma.TenantPermissionUncheckedUpdateManyWithoutTenantNestedInput
+  domains?: Prisma.TenantDomainUncheckedUpdateManyWithoutTenantNestedInput
+  placements?: Prisma.TenantDatabasePlacementUncheckedUpdateManyWithoutTenantNestedInput
+  provisioningJobs?: Prisma.TenantProvisioningJobUncheckedUpdateManyWithoutTenantNestedInput
+  migrationRuns?: Prisma.TenantMigrationRunUncheckedUpdateManyWithoutTenantNestedInput
+  auditLogs?: Prisma.PlatformAuditLogUncheckedUpdateManyWithoutTenantNestedInput
+  outboxEvents?: Prisma.PlatformOutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  schemaVersions?: Prisma.TenantSchemaVersionUncheckedUpdateManyWithoutTenantNestedInput
+  resourceUsage?: Prisma.TenantResourceUsageUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 
@@ -1593,6 +2303,10 @@ export type TenantCountOutputType = {
   provisioningJobs: number
   migrationRuns: number
   auditLogs: number
+  outboxEvents: number
+  schemaVersions: number
+  resourceUsage: number
+  healthChecks: number
 }
 
 export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1605,6 +2319,10 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   provisioningJobs?: boolean | TenantCountOutputTypeCountProvisioningJobsArgs
   migrationRuns?: boolean | TenantCountOutputTypeCountMigrationRunsArgs
   auditLogs?: boolean | TenantCountOutputTypeCountAuditLogsArgs
+  outboxEvents?: boolean | TenantCountOutputTypeCountOutboxEventsArgs
+  schemaVersions?: boolean | TenantCountOutputTypeCountSchemaVersionsArgs
+  resourceUsage?: boolean | TenantCountOutputTypeCountResourceUsageArgs
+  healthChecks?: boolean | TenantCountOutputTypeCountHealthChecksArgs
 }
 
 /**
@@ -1680,6 +2398,34 @@ export type TenantCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Type
   where?: Prisma.PlatformAuditLogWhereInput
 }
 
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountOutboxEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlatformOutboxEventWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountSchemaVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TenantSchemaVersionWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountResourceUsageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TenantResourceUsageWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountHealthChecksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TenantHealthCheckWhereInput
+}
+
 
 export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1702,6 +2448,10 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   provisioningJobs?: boolean | Prisma.Tenant$provisioningJobsArgs<ExtArgs>
   migrationRuns?: boolean | Prisma.Tenant$migrationRunsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Tenant$auditLogsArgs<ExtArgs>
+  outboxEvents?: boolean | Prisma.Tenant$outboxEventsArgs<ExtArgs>
+  schemaVersions?: boolean | Prisma.Tenant$schemaVersionsArgs<ExtArgs>
+  resourceUsage?: boolean | Prisma.Tenant$resourceUsageArgs<ExtArgs>
+  healthChecks?: boolean | Prisma.Tenant$healthChecksArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenant"]>
 
@@ -1758,6 +2508,10 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   provisioningJobs?: boolean | Prisma.Tenant$provisioningJobsArgs<ExtArgs>
   migrationRuns?: boolean | Prisma.Tenant$migrationRunsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Tenant$auditLogsArgs<ExtArgs>
+  outboxEvents?: boolean | Prisma.Tenant$outboxEventsArgs<ExtArgs>
+  schemaVersions?: boolean | Prisma.Tenant$schemaVersionsArgs<ExtArgs>
+  resourceUsage?: boolean | Prisma.Tenant$resourceUsageArgs<ExtArgs>
+  healthChecks?: boolean | Prisma.Tenant$healthChecksArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TenantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1775,6 +2529,10 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     provisioningJobs: Prisma.$TenantProvisioningJobPayload<ExtArgs>[]
     migrationRuns: Prisma.$TenantMigrationRunPayload<ExtArgs>[]
     auditLogs: Prisma.$PlatformAuditLogPayload<ExtArgs>[]
+    outboxEvents: Prisma.$PlatformOutboxEventPayload<ExtArgs>[]
+    schemaVersions: Prisma.$TenantSchemaVersionPayload<ExtArgs>[]
+    resourceUsage: Prisma.$TenantResourceUsagePayload<ExtArgs>[]
+    healthChecks: Prisma.$TenantHealthCheckPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2191,6 +2949,10 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   provisioningJobs<T extends Prisma.Tenant$provisioningJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$provisioningJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TenantProvisioningJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   migrationRuns<T extends Prisma.Tenant$migrationRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$migrationRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TenantMigrationRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Tenant$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  outboxEvents<T extends Prisma.Tenant$outboxEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$outboxEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformOutboxEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  schemaVersions<T extends Prisma.Tenant$schemaVersionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$schemaVersionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TenantSchemaVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  resourceUsage<T extends Prisma.Tenant$resourceUsageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$resourceUsageArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TenantResourceUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  healthChecks<T extends Prisma.Tenant$healthChecksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$healthChecksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TenantHealthCheckPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2837,6 +3599,102 @@ export type Tenant$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.PlatformAuditLogScalarFieldEnum | Prisma.PlatformAuditLogScalarFieldEnum[]
+}
+
+/**
+ * Tenant.outboxEvents
+ */
+export type Tenant$outboxEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformOutboxEvent
+   */
+  select?: Prisma.PlatformOutboxEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformOutboxEvent
+   */
+  omit?: Prisma.PlatformOutboxEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformOutboxEventInclude<ExtArgs> | null
+  where?: Prisma.PlatformOutboxEventWhereInput
+  orderBy?: Prisma.PlatformOutboxEventOrderByWithRelationInput | Prisma.PlatformOutboxEventOrderByWithRelationInput[]
+  cursor?: Prisma.PlatformOutboxEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlatformOutboxEventScalarFieldEnum | Prisma.PlatformOutboxEventScalarFieldEnum[]
+}
+
+/**
+ * Tenant.schemaVersions
+ */
+export type Tenant$schemaVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TenantSchemaVersion
+   */
+  select?: Prisma.TenantSchemaVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TenantSchemaVersion
+   */
+  omit?: Prisma.TenantSchemaVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TenantSchemaVersionInclude<ExtArgs> | null
+  where?: Prisma.TenantSchemaVersionWhereInput
+  orderBy?: Prisma.TenantSchemaVersionOrderByWithRelationInput | Prisma.TenantSchemaVersionOrderByWithRelationInput[]
+  cursor?: Prisma.TenantSchemaVersionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TenantSchemaVersionScalarFieldEnum | Prisma.TenantSchemaVersionScalarFieldEnum[]
+}
+
+/**
+ * Tenant.resourceUsage
+ */
+export type Tenant$resourceUsageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TenantResourceUsage
+   */
+  select?: Prisma.TenantResourceUsageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TenantResourceUsage
+   */
+  omit?: Prisma.TenantResourceUsageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TenantResourceUsageInclude<ExtArgs> | null
+  where?: Prisma.TenantResourceUsageWhereInput
+  orderBy?: Prisma.TenantResourceUsageOrderByWithRelationInput | Prisma.TenantResourceUsageOrderByWithRelationInput[]
+  cursor?: Prisma.TenantResourceUsageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TenantResourceUsageScalarFieldEnum | Prisma.TenantResourceUsageScalarFieldEnum[]
+}
+
+/**
+ * Tenant.healthChecks
+ */
+export type Tenant$healthChecksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TenantHealthCheck
+   */
+  select?: Prisma.TenantHealthCheckSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TenantHealthCheck
+   */
+  omit?: Prisma.TenantHealthCheckOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TenantHealthCheckInclude<ExtArgs> | null
+  where?: Prisma.TenantHealthCheckWhereInput
+  orderBy?: Prisma.TenantHealthCheckOrderByWithRelationInput | Prisma.TenantHealthCheckOrderByWithRelationInput[]
+  cursor?: Prisma.TenantHealthCheckWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TenantHealthCheckScalarFieldEnum | Prisma.TenantHealthCheckScalarFieldEnum[]
 }
 
 /**
